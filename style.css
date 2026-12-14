@@ -1,0 +1,732 @@
+h2, h3 {
+    font-family: 'Bungee', sans-serif;
+    font-size: xx-large;
+    color: white;
+    -webkit-text-stroke: 1px rgb(0, 0, 0);
+    margin-inline: 40px;
+}
+
+h5 {
+    font-family: Roboto, sans-serif;
+    font-size: x-small;
+    color: rgba(255, 255, 255, 0.75);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+    margin-inline: 40px;
+}
+
+#header {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    z-index: 20;
+}
+
+/* STATUS BAR (HEALTH & ENERGY) */
+#status-bars {
+    position: fixed;
+    top: 18px;
+    left: 20px;
+    width: 300px;
+    z-index: 25;
+    pointer-events: none;
+    user-select: none;
+}
+
+.bar-frame {
+    width: 100%;
+    height: auto;
+    display: block;
+    position: relative;
+    z-index: 1;
+    image-rendering: pixelated;
+}
+
+/* Isi warna ditempatkan pas di slot bagian dalam bar (setelah ikon hati & daging) */
+.bar-track {
+    position: absolute;
+    left: 15.00%;
+    width: 81.2%;
+    height: 11.5%;
+    background-color: transparent;
+    z-index: 2;
+    overflow: hidden;
+    clip-path: polygon(0 0, 97.2% 0, 100% 50%, 97.2% 100%, 0 100%);
+}
+
+.health-track {
+    top: 24.8%;
+}
+
+.energy-track {
+    top: 63.8%;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.25s ease-out;
+}
+
+#health-fill {
+    background: linear-gradient(180deg, #ff3b30 0%, #e11d48 65%, #9f1239 100%);
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.35);
+}
+
+#energy-fill {
+    background: linear-gradient(180deg, #fb923c 0%, #f97316 65%, #c2410c 100%);
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.35);
+}
+/* END STATUS BAR */
+
+#board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: url('asset/bg/sunset.png') no-repeat center bottom / cover;
+    image-rendering: auto;
+}
+
+#area {
+    width: 100vw;
+    height: 100%;
+}
+
+/* LATAR BELAKANG GUA (2X LEBAR LAYAR: MASUK DARI KANAN LALU BERGESER KE KIRI 2X JARAK) */
+#cave-bg {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 100vw;
+    width: 200vw;
+    height: 100%;
+    background: url('asset/bg/cave.jpg') repeat-x center bottom / auto 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ATAP GUA (top.png DI TENGAH & sidetop.png DI PINGGIR KIRI/KANAN - 2X PANJANG & AGAK MELEWATI BG GUA) */
+#cave-ceiling {
+    display: none;
+    position: absolute;
+    top: -12px;
+    left: 100vw;
+    width: calc(200vw + 80px);
+    height: 148px;
+    margin-left: -40px;
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+}
+
+#cave-ceiling-left {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 66px;
+    height: 148px;
+    background-image: url('asset/platform/sidetop.png');
+    background-repeat: no-repeat;
+    background-position: left top;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+}
+
+#cave-ceiling-main {
+    position: absolute;
+    top: 0;
+    left: 62px;
+    right: 62px;
+    height: 148px;
+    background-image: url('asset/platform/top.png');
+    background-repeat: repeat-x;
+    background-position: left bottom;
+    background-size: auto 148px;
+    image-rendering: pixelated;
+}
+
+#cave-ceiling-right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 66px;
+    height: 148px;
+    background-image: url('asset/platform/sidetop.png');
+    background-repeat: no-repeat;
+    background-position: left top;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    transform: scaleX(-1);
+}
+
+/* LANTAI UTAMA */
+#ground {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 88px;
+    background-image: url('asset/platform/platform1.png');
+    background-repeat: repeat-x;
+    background-position: 0px bottom;
+    background-size: auto 88px;
+    image-rendering: auto;
+    filter: sepia(0.45) hue-rotate(-25deg) saturate(1.4) brightness(0.65) contrast(1.15);
+    box-shadow: 0 -4px 15px rgba(45, 10, 15, 0.45);
+    z-index: 1;
+}
+
+/* LANTAI UTAMA DI AREA GUA (asset/platform/caveplatform.jpg - TETAP DIAM & 2X LEBAR LAYAR) */
+#cave-ground {
+    display: none;
+    position: absolute;
+    left: 100vw;
+    bottom: 0;
+    width: 200vw;
+    height: 88px;
+    background-image: url('asset/platform/caveplatform.jpg');
+    background-repeat: repeat-x;
+    background-position: 0px bottom;
+    background-size: auto 88px;
+    image-rendering: auto;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.55);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* KOTAK HITAM LUBANG DIHAPUS / DINONAKTIFKAN */
+.gap {
+    display: none !important;
+}
+
+/* TIANG JEMBATAN DI TIAP TEPI LUBANG (pillar.png) */
+.pillar {
+    position: absolute;
+    bottom: 0;
+    width: 24px;
+    height: 88px;
+    background-image: url('asset/platform/pillar.png');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% 100%;
+    image-rendering: auto;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* JEMBATAN (platform11.png) RAPI & SETARA PERMUKAAN LANTAI UTAMA */
+.bridge {
+    position: absolute;
+    bottom: 66px;
+    height: 24px;
+    background-image: url('asset/platform/platform11.png');
+    background-repeat: repeat-x;
+    background-position: left center;
+    background-size: auto 24px;
+    image-rendering: auto;
+    border-radius: 2px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    z-index: 4;
+}
+
+/* MUSUH KURA-KURA DI ATAS PLATFORM */
+.tortoise {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 78px;
+    width: 112px;
+    height: 78px;
+    background-image: url('asset/enemy/tortoise/tortoise.gif');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+    transition: margin-bottom 0.35s ease-in;
+}
+
+.tortoise.falling {
+    z-index: 2;
+}
+
+/* MUSUH SHARKRON DI AREA JEMBATAN */
+.sharkron {
+    position: absolute;
+    bottom: -64px;
+    width: 112px;
+    height: 64px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.sharkron-inner {
+    width: 100%;
+    height: 100%;
+    background-image: url('asset/enemy/sharkron/sharkron.gif');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    image-rendering: pixelated;
+    transform: rotate(90deg);
+    transform-origin: center center;
+    transition: transform 0.16s ease-in-out;
+}
+
+.sharkron-inner.flip-down {
+    transform: rotate(-90deg);
+}
+
+/* BANGUNAN SHOP DI ATAS LANTAI UTAMA */
+.shop {
+    position: absolute;
+    bottom: 72px;
+    width: 340px;
+    height: 205px;
+    background-image: url('asset/object/shop.png');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.45s ease-out, filter 0.45s ease-out;
+}
+
+/* PEMBUNGKUS KEDIP AGAR GERAK LARI & LOMPAT DINO TETAP JALAN */
+#dino-blink {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+@keyframes blink-invulnerable {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.25;
+    }
+}
+
+#dino-blink.invulnerable {
+    animation: blink-invulnerable 0.14s steps(2, end) infinite;
+}
+
+/* ANIMASI LARI */
+@keyframes lari {
+    0%, 100% {
+        background-image: url('asset/char/default/run1.png');
+    }
+
+    25% {
+        background-image: url('asset/char/default/run2.png');
+    }
+
+    50% {
+        background-image: url('asset/char/default/run7.png');
+    }
+
+    75% {
+        background-image: url('asset/char/default/run8.png');
+    }
+}
+
+/* DINO (LEBIH BERSIH & HALUS TANPA PIXELATED) */
+#dino {
+    width: 110px;
+    height: 110px;
+    background-image: url('asset/char/default/run1.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    image-rendering: auto;
+    position: absolute;
+    margin-bottom: 72px;
+    margin-left: 90px;
+    animation: lari 0.3s infinite;
+    transition: margin-bottom 0.45s ease-out;
+    bottom: 0;
+    filter: none;
+}
+
+#dino.jump-up {
+    animation: none;
+    background-image: url('asset/char/jump/jump1.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    transition: margin-bottom 0.45s ease-out;
+    filter: none;
+}
+
+#dino.jump-down {
+    animation: none;
+    background-image: url('asset/char/jump/jump2.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    transition: margin-bottom 0.45s ease-in;
+    filter: none;
+}
+
+#dino.freeze {
+    animation: none;
+    background-image: url('asset/char/jump/jump2.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    filter: none;
+}
+
+#dino.falling {
+    animation: none !important;
+    background-image: url('asset/char/jump/jump2.png') !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+    transition: margin-bottom 0.35s ease-in !important;
+    filter: none;
+}
+/* END DINO */
+
+/* GAME OVER */
+#game-over {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+    text-align: center;
+    z-index: 10;
+}
+
+#game-over h2 {
+    margin: 0 0 15px;
+}
+
+#retry-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#retry-button:hover {
+    background: darkred;
+}
+/* END GAME OVER */
+
+@keyframes explode {
+    100% { background-position: -1537px 0; }
+}
+
+.explode {
+    display: block;
+    width: 128px;
+    height: 164px;
+    position: absolute;
+    margin-bottom: 72px;
+    background: url("images/effect/explode.png");
+    background-repeat: no-repeat;
+    background-color: transparent;
+    animation: explode 1s steps(12);
+    transform: scale(2);
+    z-index: 6;
+}
+
+/* MAKANAN DI DALAM SHOP (asset/food/duck.png) */
+.shop-food {
+    position: absolute;
+    bottom: 78px;
+    width: 52px;
+    height: 44px;
+    background-image: url('asset/food/duck.png');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.45s ease-out, transform 0.35s ease-out;
+}
+
+/* MUSUH KURA-KURA PUTIH DI ATAS PLATFORM */
+.white-tortoise {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 78px;
+    width: 112px;
+    height: 78px;
+    background-image: url('asset/enemy/white tortoise/whitetortoise.gif');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+    transition: margin-bottom 0.35s ease-in;
+}
+
+.white-tortoise.falling {
+    z-index: 2;
+}
+
+/* MUSUH KRAMPUS DI AREA SALJU */
+.krampus {
+    position: absolute;
+    bottom: -130px;
+    width: 132px;
+    height: 130px;
+    background-image: url('asset/enemy/krampus/krampus.gif');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.krampus.falling {
+    z-index: 2;
+}
+
+/* MUSUH EVERSCREAM DI AREA SALJU */
+.everscream {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 78px;
+    width: 120px;
+    height: 120px;
+    background-image: url('asset/enemy/everscream/everscream.gif');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* OBJEK HIASAN POHON DI AREA SALJU */
+.snow-tree {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 64px;
+    width: 280px;
+    height: 360px;
+    background-image: url('asset/object/tree.png');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    clip-path: inset(0 0 14px 0);
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* MUSUH YETI DI AREA SALJU */
+.yeti {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 78px;
+    width: 128px;
+    height: 128px;
+    background-image: url('asset/enemy/yeti/yeti.gif');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* MUSUH SANTANK DI AREA CYBER CITY */
+.santank {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 78px;
+    width: 196px;
+    height: 158px;
+    background-image: url('asset/enemy/santank/santank.gif');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* MUSUH WALKER DI AREA CYBER CITY */
+.walker {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 78px;
+    width: 156px;
+    height: 142px;
+    background-image: url('asset/enemy/martian/walker.gif');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* MUSUH DRONE DI AREA CYBER CITY (TERBANG DI ATAS JALUR LOMPAT DINO) */
+.drone {
+    position: absolute;
+    bottom: 215px;
+    width: 116px;
+    height: 76px;
+    background-image: url('asset/enemy/martian/drone.gif');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* UFO SAUCER BESAR DI PALING ATAS AREA CYBER CITY */
+.saucer {
+    position: absolute;
+    top: 24px;
+    width: 260px;
+    height: 118px;
+    background-image: url('asset/enemy/martian/saucer.gif');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* MENU UTAMA & TOMBOL GAMBAR */
+#main-menu-actions {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    z-index: 9610;
+}
+
+.menu-img-btn {
+    width: min(360px, 78vw);
+    height: 76px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: contain;
+    image-rendering: pixelated;
+    cursor: pointer;
+    filter: drop-shadow(0 4px 0 rgba(18, 8, 22, 0.75));
+    transition: transform 140ms ease, filter 140ms ease;
+}
+
+.menu-img-btn:hover {
+    transform: scale(1.04);
+    filter: drop-shadow(0 6px 0 rgba(18, 8, 22, 0.85)) brightness(1.06);
+}
+
+.menu-img-btn:active {
+    transform: scale(0.97);
+}
+
+#btn-mulai {
+    background-image: url('asset/ui/mulai.png');
+}
+
+#btn-pengaturan {
+    background-image: url('asset/ui/pengaturan.png');
+}
+
+#btn-keluar {
+    background-image: url('asset/ui/keluar.png');
+}
+
+/* MODAL PENGATURAN BGM & SFX */
+#settings-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 16, 0.72);
+    z-index: 9750;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+#settings-panel {
+    width: min(400px, 92vw);
+    background: #242933;
+    border: 3px solid #eab308;
+    border-radius: 10px;
+    padding: 22px 24px;
+    color: #ffffff;
+    font-family: monospace, sans-serif;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#settings-panel h3 {
+    margin: 0;
+    font-family: 'Bungee', sans-serif;
+    font-size: 20px;
+    text-align: center;
+    color: #facc15;
+    -webkit-text-stroke: 1px #000;
+}
+
+.setting-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.setting-row-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.setting-row input[type="range"] {
+    width: 100%;
+    accent-color: #facc15;
+    cursor: pointer;
+}
+
+#btn-close-settings {
+    align-self: center;
+    padding: 9px 22px;
+    font-family: monospace, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #18181b;
+    background: #facc15;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#btn-close-settings:hover {
+    background: #fde047;
+}
